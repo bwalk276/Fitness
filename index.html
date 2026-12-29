@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en-AU"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fitness">
+<meta name="theme-color" content="#eef2fb">
+<link rel="apple-touch-icon" id="icon">
+<title>Fitness</title>
+<style>
+:root{color-scheme:light;--bg:#eef2fb;--card:#fff;--ink:#14213d;--mute:#5b6785;--blue:#2457ff;--lime:#c6f432;--line:#dbe2f3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 96px)}
+main{max-width:520px;margin:auto}
+h1{font:800 30px/1.1 ui-rounded,-apple-system,system-ui,sans-serif;margin:0 0 16px}
+h2{font-size:18px;margin:0 0 8px}
+p{margin:4px 0 10px;color:var(--mute)}
+.card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:12px}
+.hero{background:var(--blue);color:#fff}.hero p{color:#dfe6ff}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:10px}
+input,select,textarea{display:block;width:100%;margin-top:4px;padding:11px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px}
+button{font:600 16px -apple-system,system-ui,sans-serif;border:0;border-radius:14px;padding:13px 16px;background:var(--blue);color:#fff;width:100%}
+button.soft{background:var(--bg);color:var(--ink)}
+.hero button{background:var(--lime);color:var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:end}.row>*{flex:1;min-width:0}.row label{margin:0}
+nav{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:520px;margin:auto;display:flex;padding:6px;border-radius:24px;background:rgba(255,255,255,.7);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line)}
+nav button{background:none;color:var(--mute);padding:10px 0;font-size:14px}
+nav button.on{background:var(--ink);color:#fff}
+.ring{display:block;margin:auto;width:190px}
+svg text{fill:var(--ink);font-family:ui-rounded,system-ui}
+#toast{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:50%;transform:translate(-50%,-200%);visibility:hidden;background:var(--lime);padding:12px 18px;border-radius:99px;font-weight:700;white-space:nowrap;transition:.35s}
+#toast.show{transform:translate(-50%,0);visibility:visible}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main id="app"></main><nav id="nav"></nav><div id="toast" role="status"></div>
+<script>
+const KEY='fit1', $=s=>document.querySelector(s);
+let S={p:null,logs:[],weights:[],home:false}, tab='Home', timer;
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save on this phone')}};
+const day=(d=new Date())=>d.toLocaleDateString('en-CA');
+function toast(t){const e=$('#toast');e.textContent=t;e.className='show';clearTimeout(e.t);e.t=setTimeout(()=>e.className='',2500)}
+
+/* name, max key, share of max */
+const GYM={
+'Full body A':[['Back squat','squat',.65],['Bench press','bench',.65],['Lat pulldown'],['Dumbbell curl','curl',.65],['Plank']],
+'Full body B':[['Deadlift','dead',.65],['Overhead press'],['Seated cable row'],['Leg press'],['Cable crunch']],
+'Full body C':[['Goblet squat'],['Incline dumbbell press'],['Romanian deadlift','dead',.5],['Chest-supported row'],['Hammer curl','curl',.6]],
+Upper:[['Bench press','bench',.65],['Lat pulldown'],['Overhead press'],['Seated cable row'],['Dumbbell curl','curl',.65],['Triceps pushdown']],
+Lower:[['Back squat','squat',.65],['Romanian deadlift','dead',.5],['Leg press'],['Leg curl'],['Calf raise'],['Plank']]};
+const HOME={
+'Full body A':[['Squat'],['Push-up'],['Backpack row'],['Glute bridge'],['Plank']],
+'Full body B':[['Reverse lunge'],['Pike push-up'],['Backpack curl'],['Single-leg glute bridge'],['Dead bug']],
+'Full body C':[['Split squat'],['Incline push-up'],['Backpack Romanian deadlift'],['Superman'],['Side plank']],
+Upper:[['Push-up'],['Backpack row'],['Pike push-up'],['Chair dip'],['Backpack curl']],
+Lower:[['Squat'],['Reverse lunge'],['Single-leg glute bridge'],['Calf raise'],['Side plank']]};
+
+function plan(){const all=S.home?HOME:GYM;return Object.keys(all).filter(k=>S.p.days>3?!k.startsWith('Full'):k.startsWith('Full')).map(k=>[k,all[k]])}
+function next(){const done=new Set(S.logs.map(l=>l.d).filter(d=>d!==day())).size,p=plan();return done%p.length}
+const reps=()=>({muscle:['4','8–12'],fat:['3','12–15'],both:['3','10']})[S.p.goal];
+
+function bodyFat(p){const L=Math.log10;let v;
+ if(p.sex==='m'){if(p.waist<=p.neck)return null;v=495/(1.0324-.19077*L(p.waist-p.neck)+.15456*L(p.height))-450}
+ else{if(!p.hip)return null;v=495/(1.29579-.35004*L(p.waist+p.hip-p.neck)+.221*L(p.height))-450}
+ return v>2&&v<70?Math.round(v):null}
+function calories(p){
+ const bmr=10*p.weight+6.25*p.height-5*p.age+(p.sex==='m'?5:-161);
+ let c=bmr*(p.days>3?1.55:1.4);
+ const noCut=p.age<18||p.weight/(p.height/100)**2<20;
+ if(p.goal==='fat'&&!noCut)c=Math.max(c-400,p.sex==='m'?1500:1200);
+ if(p.goal==='muscle')c+=250;
+ return Math.round(c/50)*50}
+
+const F=[['age','Age'],['height','Height (cm)'],['weight','Weight (kg)'],['neck','Neck (cm)'],['waist','Waist at navel (cm)'],['hip','Hips (cm, females only)',1],['curl','Curl max, one arm (kg)',1],['bench','Bench max (kg)',1],['squat','Squat max (kg)',1],['dead','Deadlift max (kg)',1]];
+function setup(){const p=S.p||{};
+ const sel=(id,l,o)=>`<label>${l}<select id="${id}">${o.map(([v,t])=>`<option value="${v}" ${p[id]==v?'selected':''}>${t}</option>`).join('')}</select></label>`;
+ $('#nav').hidden=true;
+ $('#app').innerHTML=`<h1>Set up your plan</h1><div class="card">${sel('sex','Sex',[['m','Male'],['f','Female']])}${sel('goal','Goal',[['both','Build muscle and lose fat'],['muscle','Build muscle'],['fat','Lose fat']])}${sel('days','Training days a week',[[2,2],[3,3],[4,4],[5,5]])}
+ ${F.map(([id,l,o])=>`<label>${l}${o?' (optional)':''}<input id="${id}" type="number" inputmode="decimal" value="${p[id]||''}"></label>`).join('')}
+ <p>Maxes can be rough guesses or left blank. There’s no need to test them.</p><button onclick="finish()">Save my plan</button></div>`}
+function finish(){const p={sex:$('#sex').value,goal:$('#goal').value,days:+$('#days').value};
+ for(const [id,l,o] of F){p[id]=+$('#'+id).value||0;if(!o&&p[id]<=0)return toast('Add your '+l.split(' ')[0].toLowerCase())}
+ if(!S.p||S.p.weight!==p.weight)S.weights.push({d:day(),w:p.weight});
+ S.p=p;save();go('Home')}
+
+function go(t){tab=t;$('#nav').hidden=false;
+ $('#nav').innerHTML=['Home','Workout','Food','Progress'].map(n=>`<button class="${n===t?'on':''}" onclick="go('${n}')">${n}</button>`).join('');
+ VIEWS[t]();scrollTo(0,0)}
+const VIEWS={
+Home(){const [name]=plan()[next()],today=S.logs.filter(l=>l.d===day()).length,bf=bodyFat(S.p);
+ $('#app').innerHTML=`<h1>${new Date().toLocaleDateString('en-AU',{weekday:'long'})}</h1>
+ <div class="card hero"><h2>${name}</h2><p>${today?today+' sets logged today':S.home?'Home workout':'Gym workout'}</p><button onclick="go('Workout')">${today?'Keep going':'Start workout'}</button></div>
+ <div class="card"><svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Daily calorie limit"><circle cx="60" cy="60" r="52" fill="none" stroke="#2457ff" stroke-width="10"/><text x="60" y="62" text-anchor="middle" font-size="24" font-weight="800">${calories(S.p)}</text><text x="60" y="78" text-anchor="middle" font-size="9">calories a day</text></svg></div>
+ <div class="card"><h2>${bf?'About '+bf+'% body fat':'Body fat not worked out'}</h2><p>${bf?'A tape-measure estimate, so watch the trend more than the number.':'Check your neck, waist and hip measurements.'}</p></div>`},
+Workout(sel){const p=plan(),i=sel??next(),[sets,r]=reps();
+ $('#app').innerHTML=`<h1>Workout</h1><div class="row card">${['Gym','Home'].map((n,h)=>`<button class="${S.home==!!h?'':'soft'}" onclick="S.home=!!${h};save();VIEWS.Workout(${i})">${n}</button>`).join('')}</div>
+ <label>Routine<select onchange="VIEWS.Workout(+this.value)">${p.map(([n],j)=>`<option value="${j}" ${i===j?'selected':''}>${n}</option>`).join('')}</select></label>
+ ${p[i][1].map(([n,m,f],j)=>{const last=S.logs.filter(l=>l.e===n).pop(),done=S.logs.filter(l=>l.e===n&&l.d===day()).length,sug=last?last.w:m&&S.p[m]?Math.round(S.p[m]*f/2.5)*2.5:'';
+ const hold=/plank/i.test(n);
+ return`<div class="card"><h2>${n}</h2><p>${sets} sets of ${hold?'20–45 seconds':r+' reps'}. ${done} done today.</p><div class="row"><label>kg<input id="w${j}" type="number" inputmode="decimal" value="${sug}" placeholder="0"></label><label>${hold?'Seconds':'Reps'}<input id="r${j}" type="number" inputmode="numeric"></label><button onclick="log('${n}',${j},${i})">Log set</button></div></div>`}).join('')}
+ <button class="soft" id="rest" onclick="rest()">Start 90 s rest</button><p>Pick a weight you could lift for 2 more reps. Stop if something hurts.</p>`},
+Food(){$('#app').innerHTML=`<h1>Food</h1><div class="card"><h2>Your limit: ${calories(S.p)} calories</h2><p>Photo scanning and ingredient entry come in the next version.</p></div>`},
+Progress(){const best={};S.logs.forEach(l=>{if(!best[l.e]||score(l)>score(best[l.e]))best[l.e]=l});
+ const w=S.weights.slice(-20),lo=Math.min(...w.map(x=>x.w))-1,hi=Math.max(...w.map(x=>x.w))+1;
+ const pts=w.map((x,i)=>`${w.length>1?10+i*280/(w.length-1):150},${90-(x.w-lo)/(hi-lo)*80}`);
+ $('#app').innerHTML=`<h1>Progress</h1><div class="card"><h2>Weight: ${w.length?w[w.length-1].w:'–'} kg</h2><svg viewBox="0 0 300 100" width="100%" role="img" aria-label="Weight over time"><polyline points="${pts.join(' ')}" fill="none" stroke="#2457ff" stroke-width="3"/>${pts.map(q=>`<circle cx="${q.split(',')[0]}" cy="${q.split(',')[1]}" r="4" fill="#2457ff"/>`).join('')}</svg>
+ <div class="row"><label>Today (kg)<input id="nw" type="number" inputmode="decimal"></label><button onclick="weigh()">Save weight</button></div></div>
+ <div class="card"><h2>Personal bests</h2>${Object.values(best).map(l=>`<p>${l.e}: <b>${l.w?l.w+' kg × ':''}${l.r}</b></p>`).join('')||'<p>Log a set and it shows up here.</p>'}</div>
+ <div class="card"><h2>Settings and backup</h2><button class="soft" onclick="setup()">Update my details</button><label>Backup text<textarea id="bk" rows="3"></textarea></label><div class="row"><button class="soft" onclick="$('#bk').value=JSON.stringify(S);$('#bk').select()">Show backup</button><button class="soft" onclick="restore()">Restore</button></div></div>`}};
+
+const score=l=>l.w?l.w*(1+l.r/30):l.r;
+function log(e,j,i){const w=+$('#w'+j).value||0,r=+$('#r'+j).value;if(!(r>0)||w<0)return toast('Enter your reps first');
+ const l={d:day(),e,w,r},old=S.logs.filter(x=>x.e===e),pb=old.length&&score(l)>Math.max(...old.map(score));
+ S.logs.push(l);save();const y=scrollY;VIEWS.Workout(i);scrollTo(0,y);toast(pb?'New personal best! 🎉':'Set logged')}
+function rest(){clearInterval(timer);const end=Date.now()+90000;timer=setInterval(()=>{const s=Math.ceil((end-Date.now())/1000),b=$('#rest');if(s<=0){clearInterval(timer);toast('Rest over');if(b)b.textContent='Start 90 s rest'}else if(b)b.textContent=`Resting ${s} s`},250)}
+function weigh(){const w=+$('#nw').value;if(!(w>0))return toast('Enter your weight');S.weights=S.weights.filter(x=>x.d!==day());S.weights.push({d:day(),w});S.p.weight=w;save();go('Progress')}
+function restore(){try{const d=JSON.parse($('#bk').value);if(!d.p||!Array.isArray(d.logs))throw 0;S=d;save();go('Home')}catch(e){toast('Paste your backup text first')}}
+
+const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d');g.fillStyle='#2457ff';g.fillRect(0,0,180,180);g.fillStyle='#c6f432';[[30,60,22,60],[128,60,22,60],[52,80,76,20]].forEach(a=>g.fillRect(...a));$('#icon').href=c.toDataURL();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+S.p?go('Home'):setup();
+</script></body></html>
