@@ -4,11 +4,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fitness">
-<meta name="theme-color" content="#eef2fb">
+<meta name="theme-color" content="#0a0c12">
 <link rel="apple-touch-icon" id="icon">
 <title>Fitness</title>
 <style>
-:root{color-scheme:light;--bg:#eef2fb;--card:#fff;--ink:#14213d;--mute:#5b6785;--blue:#2457ff;--lime:#c6f432;--line:#dbe2f3}
+:root{color-scheme:light;--bg:#f4f4f5;--card:#fff;--ink:#0a0c12;--mute:#55565c;--blue:#0a0c12;--lime:#ffffff;--line:#dcdcdf}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 96px)}
 main{max-width:520px;margin:auto}
@@ -16,7 +16,7 @@ h1{font:800 30px/1.1 ui-rounded,-apple-system,system-ui,sans-serif;margin:0 0 16
 h2{font-size:18px;margin:0 0 8px}
 p{margin:4px 0 10px;color:var(--mute)}
 .card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:12px}
-.hero{background:var(--blue);color:#fff}.hero p{color:#dfe6ff}
+.hero{background:var(--blue);color:#fff}.hero p{color:#e6e6e8}
 label{display:block;font-size:14px;color:var(--mute);margin-bottom:10px}
 input,select,textarea{display:block;width:100%;margin-top:4px;padding:11px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px}
 button{font:600 16px -apple-system,system-ui,sans-serif;border:0;border-radius:14px;padding:13px 16px;background:var(--blue);color:#fff;width:100%}
@@ -24,7 +24,7 @@ button.soft{background:var(--bg);color:var(--ink)}
 .hero button{background:var(--lime);color:var(--ink)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .row{display:flex;gap:8px;align-items:end}.row>*{flex:1;min-width:0}.row label{margin:0}
-nav{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:520px;margin:auto;display:flex;padding:6px;border-radius:24px;background:rgba(255,255,255,.7);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line)}
+nav{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:520px;margin:auto;display:flex;padding:6px;border-radius:24px;background:rgba(10,12,18,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line)}
 nav button{background:none;color:var(--mute);padding:10px 0;font-size:14px}
 nav button.on{background:var(--ink);color:#fff}
 .ring{display:block;margin:auto;width:190px}
@@ -32,6 +32,42 @@ svg text{fill:var(--ink);font-family:ui-rounded,system-ui}
 #toast{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:50%;transform:translate(-50%,-200%);visibility:hidden;background:var(--lime);padding:12px 18px;border-radius:99px;font-weight:700;white-space:nowrap;transition:.35s}
 #toast.show{transform:translate(-50%,0);visibility:visible}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:4px}
+.tile{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--bg);color:var(--ink);border-radius:28px;box-shadow:0 0 0 2px var(--line);transition:box-shadow .2s,transform .2s}
+.tile span{font-size:30px;color:var(--blue)}
+@media(hover:hover){.tile:hover{box-shadow:0 0 0 4px var(--blue);transform:translateY(-2px)}}
+.tile:active,.tile:focus-visible,.tile.on{box-shadow:0 0 0 4px var(--blue)}
+body{position:relative;min-height:100vh}
+body::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 135px);background:#0a0c12;z-index:-1}
+h1,#app>p:first-child{color:#fff}
+.card{border:0;box-shadow:0 4px 16px rgba(10,12,18,.08)}
+.hero{background:var(--blue)}
+.hero button{background:#fff!important;color:#0a0c12!important}
+button:not(.soft):not(.tile):not(.swipe){background:var(--blue)}
+nav button{background:none!important;color:#bdbec4}
+nav button.on{background:var(--blue)!important;color:#fff}
+.asking::before{display:none}
+body.asking{background:#fff;padding-bottom:24px}
+.asking #app{text-align:center}
+.asking h2{font-size:26px;margin:28px 0 14px}
+.big{font:800 72px/1 ui-rounded,-apple-system,system-ui,sans-serif;margin:8px 0}
+.big small{font-size:20px;color:var(--mute)}
+.rwrap{position:relative;margin-bottom:12px}
+.rwrap::after{content:"";position:absolute;left:50%;top:0;width:5px;margin-left:-2px;height:64px;border-radius:5px;background:var(--blue);pointer-events:none}
+.ruler{overflow-x:auto;scrollbar-width:none}
+.ruler::-webkit-scrollbar{display:none}
+.ticks{height:64px;padding:0 50%;width:max-content}
+.ticks div{height:36px;margin-top:14px;margin-left:-1px;background:repeating-linear-gradient(90deg,#a2a3aa 0 2px,transparent 2px 12px)}
+.ruler{cursor:grab;user-select:none;-webkit-user-select:none}.ruler:active{cursor:grabbing}
+.cards{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 19%;scrollbar-width:none;align-items:center}
+.cards::-webkit-scrollbar{display:none}
+.cards .swipe{flex:0 0 100%;scroll-snap-align:center;height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#fff;color:var(--ink);border:3px solid var(--line);border-radius:30px;font-size:20px;transform:scale(.9);transition:transform .25s,border-color .25s;user-select:none;-webkit-user-select:none}
+.swipe span{font-size:52px;color:var(--blue)}
+.cards .swipe.on{transform:scale(1);border-color:var(--blue)}
+#app,nav{position:relative;z-index:1}nav{position:fixed}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='800' fill='none' stroke='black'><defs><linearGradient id='f'><stop stop-color='black' stop-opacity='.35'/><stop offset='1' stop-color='black' stop-opacity='0'/></linearGradient></defs><g stroke-opacity='.1' stroke-width='2'><circle cx='370' cy='250' r='80'/><circle cx='370' cy='250' r='55'/><path d='M30 470l38 66H-8z'/><rect x='300' y='590' width='70' height='70' rx='12' transform='rotate(20 335 625)'/><circle cx='60' cy='720' r='34'/></g><g fill='url(%23f)' stroke='none'><path d='M0 300h260v2H0zM0 316h180v2H0zM60 680h320v2H60zM110 696h220v2H110z'/></g></svg>") center/cover}
+#toast{z-index:2;border:2px solid #0a0c12}
+nav button.on{background:#fff!important;color:#0a0c12!important}
 </style></head><body>
 <main id="app"></main><nav id="nav"></nav><div id="toast" role="status"></div>
 <script>
@@ -60,7 +96,7 @@ function plan(){const all=S.home?HOME:GYM;return Object.keys(all).filter(k=>S.p.
 function next(){const done=new Set(S.logs.map(l=>l.d).filter(d=>d!==day())).size,p=plan();return done%p.length}
 const reps=()=>({muscle:['4','8–12'],fat:['3','12–15'],both:['3','10']})[S.p.goal];
 
-function bodyFat(p){const L=Math.log10;let v;
+function bodyFat(p){const L=Math.log10;let v;if(!p.neck||!p.waist)return null;
  if(p.sex==='m'){if(p.waist<=p.neck)return null;v=495/(1.0324-.19077*L(p.waist-p.neck)+.15456*L(p.height))-450}
  else{if(!p.hip)return null;v=495/(1.29579-.35004*L(p.waist+p.hip-p.neck)+.221*L(p.height))-450}
  return v>2&&v<70?Math.round(v):null}
@@ -72,26 +108,69 @@ function calories(p){
  if(p.goal==='muscle')c+=250;
  return Math.round(c/50)*50}
 
-const F=[['age','Age'],['height','Height (cm)'],['weight','Weight (kg)'],['neck','Neck (cm)'],['waist','Waist at navel (cm)'],['hip','Hips (cm, females only)',1],['curl','Curl max, one arm (kg)',1],['bench','Bench max (kg)',1],['squat','Squat max (kg)',1],['dead','Deadlift max (kg)',1]];
-function setup(){const p=S.p||{};
- const sel=(id,l,o)=>`<label>${l}<select id="${id}">${o.map(([v,t])=>`<option value="${v}" ${p[id]==v?'selected':''}>${t}</option>`).join('')}</select></label>`;
- $('#nav').hidden=true;
- $('#app').innerHTML=`<h1>Set up your plan</h1><div class="card">${sel('sex','Sex',[['m','Male'],['f','Female']])}${sel('goal','Goal',[['both','Build muscle and lose fat'],['muscle','Build muscle'],['fat','Lose fat']])}${sel('days','Training days a week',[[2,2],[3,3],[4,4],[5,5]])}
- ${F.map(([id,l,o])=>`<label>${l}${o?' (optional)':''}<input id="${id}" type="number" inputmode="decimal" value="${p[id]||''}"></label>`).join('')}
- <p>Maxes can be rough guesses or left blank. There’s no need to test them.</p><button onclick="finish()">Save my plan</button></div>`}
-function finish(){const p={sex:$('#sex').value,goal:$('#goal').value,days:+$('#days').value};
- for(const [id,l,o] of F){p[id]=+$('#'+id).value||0;if(!o&&p[id]<=0)return toast('Add your '+l.split(' ')[0].toLowerCase())}
- if(!S.p||S.p.weight!==p.weight)S.weights.push({d:day(),w:p.weight});
- S.p=p;save();go('Home')}
+const body=y=>`<svg viewBox="0 0 120 170" width="90" style="display:block;margin:0 auto 8px" aria-hidden="true" fill="none" stroke="#14213d" stroke-width="4" stroke-linecap="round"><circle cx="60" cy="20" r="13"/><path d="M60 34V96M28 80L40 46H80L92 80M42 158L52 96H68L78 158"/>${y?`<path d="M36 ${y}H84" stroke="#0a0c12" stroke-width="5"/>`:'<path d="M104 8V160M98 8H110M98 160H110" stroke="#0a0c12"/>'}</svg>`;
+const bar=(bent)=>`<svg viewBox="0 0 160 80" width="180" style="display:block;margin:0 auto 12px" aria-hidden="true" stroke="#0a0c12" stroke-width="10" stroke-linecap="round"><path d="M20 40H140" stroke="#14213d" stroke-width="5"/><path d="M30 ${bent}V${80-bent}M46 24V56M114 24V56M130 ${bent}V${80-bent}"/></svg>`;
+const Q=[
+['sex','Which formula should we use?',[['m','Male','♂'],['f','Female','♀']]],
+['goal','What’s your main goal?',[['both','Build muscle and lose fat','⚡'],['muscle','Build muscle','💪'],['fat','Lose fat','🔥']]],
+['days','How many days a week can you train?',[[2,'2 days','●●'],[3,'3 days','●●●'],[4,'4 days','●●●●'],[5,'5 days','●●●●●']]],
+['age','How old are you?'],
+['height','How tall are you? (cm)',0,body(0),'Stand straight, no shoes.'],
+['weight','What do you weigh? (kg)'],
+['neck','Neck circumference (cm)',0,body(36),'The distance all the way around, just below the voice box.',1],
+['waist','Stomach circumference (cm)',0,body(72),'The distance all the way around at your belly button, relaxed.',1],
+['hip','Hip measurement (cm)',0,body(94),'Around the widest part of your backside.'],
+['curl','Curl max, one arm (kg)',0,bar(30),'The most you can curl once. A guess is fine.',1],
+['bench','Bench press max (kg)',0,bar(12),'The most you can press once. A guess is fine.',1],
+['squat','Squat max (kg)',0,bar(12),'A guess is fine.',1],
+['dead','Deadlift max (kg)',0,bar(12),'A guess is fine.',1]];
+let A={},step=0;
+function setup(){A={...(S.p||{})};step=0;$('#nav').hidden=true;ask()}
+const list=()=>Q.filter(q=>q[0]!=='hip'||A.sex==='f');
+/* min, max, step, start, unit */
+const R={age:[10,90,1,25,'years'],height:[120,220,1,170,'cm'],weight:[30,200,.5,70,'kg'],neck:[25,60,.5,37,'cm'],waist:[50,160,.5,82,'cm'],hip:[60,170,.5,95,'cm'],curl:[0,80,.5,12,'kg'],bench:[0,250,2.5,40,'kg'],squat:[0,350,2.5,60,'kg'],dead:[0,350,2.5,70,'kg']};
+let val=0;
+function ask(){document.body.classList.add('asking');const L=list(),[id,title,opts,art,help,optional]=L[step],r=R[id];
+ let mid='';
+ if(opts)mid=`<div class="cards" id="cards" onscroll="dots()">${opts.map(([v,t,i])=>`<button class="swipe" data-v="${v}" onclick="if(!moved)pick('${v}')"><span>${i}</span>${t}</button>`).join('')}</div>
+ <p id="dots" aria-hidden="true"></p><p>Swipe, then tap your choice</p>`;
+ else mid=`<div class="big" aria-live="polite"><span id="num"></span><small> ${r[4]}</small></div><div class="rwrap"><div class="ruler" id="ruler" onscroll="slide()"><div class="ticks"><div style="width:${Math.round((r[1]-r[0])/r[2])*12+2}px"></div></div></div></div>
+ <p>Slide the ruler</p><div class="row" style="margin-bottom:12px"><button class="soft" aria-label="Lower" onclick="nudge(-1)">−</button><button class="soft" aria-label="Higher" onclick="nudge(1)">+</button></div><button onclick="answer()">Next</button>`;
+ $('#app').innerHTML=`<p>${step+1} of ${L.length}</p><h2>${title}</h2>${art||''}${help?`<p>${help}</p>`:''}${mid}${optional?'<br><br><button class="soft" onclick="skip()">Skip</button>':''}${step||S.p?'<br><br><button class="soft" onclick="back()">Back</button>':''}`;
+ scrollTo(0,0);
+ if(opts){const j=Math.max(0,opts.findIndex(o=>o[0]==A[id]));$('#cards').scrollLeft=$('#cards').children[j].offsetLeft-$('#cards').children[0].offsetLeft;dots()}
+ if(!opts){val=Math.min(r[1],Math.max(r[0],A[id]||r[3]));$('#num').textContent=val;$('#ruler').scrollLeft=(val-r[0])/r[2]*12}}
+let grab=null,glide=0;
+document.addEventListener('pointerdown',e=>{cancelAnimationFrame(glide);const r=e.target.closest('#ruler');if(r&&e.pointerType==='mouse'){grab={r,x:e.clientX,v:0,t:e.timeStamp};e.preventDefault()}});
+document.addEventListener('pointermove',e=>{if(!grab)return;const d=grab.x-e.clientX,dt=Math.max(1,e.timeStamp-grab.t);grab.r.scrollLeft+=d;grab.v=d/dt;grab.x=e.clientX;grab.t=e.timeStamp});
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,e=>{if(!grab)return;const r=grab.r;let v=e.timeStamp-grab.t>80?0:grab.v,pos=r.scrollLeft,last=performance.now();grab=null;
+ const run=now=>{const dt=Math.max(0,Math.min(40,now-last));last=now;pos+=v*dt;r.scrollLeft=pos;v*=Math.pow(.995,dt);
+  if(Math.abs(v)>.02&&r.isConnected&&pos>0&&pos<r.scrollWidth-r.clientWidth)glide=requestAnimationFrame(run)};
+ glide=requestAnimationFrame(run)}));
+let drag=null,moved=false;
+const middle=()=>{const c=$('#cards'),m=c.scrollLeft+c.clientWidth/2,d=x=>Math.abs(x.offsetLeft+x.offsetWidth/2-m);return[...c.children].reduce((b,x,i,all)=>d(x)<d(all[b])?i:b,0)};
+function dots(){const c=$('#cards');if(!c)return;const j=middle();[...c.children].forEach((x,i)=>x.classList.toggle('on',i===j));$('#dots').textContent=[...c.children].map((x,i)=>i===j?'●':'○').join(' ')}
+document.addEventListener('pointerdown',e=>{moved=false;const c=e.target.closest('#cards');if(c&&e.pointerType==='mouse')drag={c,x:e.clientX,s:c.scrollLeft}});
+document.addEventListener('pointermove',e=>{if(!drag)return;const d=e.clientX-drag.x;if(Math.abs(d)>5){moved=true;drag.c.style.scrollSnapType='none';drag.c.scrollLeft=drag.s-d}});
+document.addEventListener('pointerup',()=>{if(!drag)return;const c=drag.c;drag=null;if(!moved)return;const x=c.children[middle()];c.scrollTo({left:x.offsetLeft+x.offsetWidth/2-c.clientWidth/2,behavior:'smooth'});setTimeout(()=>c.style.scrollSnapType='',400)});
+function slide(){const r=R[list()[step][0]];val=Math.min(r[1],Math.max(r[0],r[0]+Math.round($('#ruler').scrollLeft/12)*r[2]));$('#num').textContent=val}
+function nudge(n){cancelAnimationFrame(glide);$('#ruler').scrollLeft+=n*12}
+function pick(v){const id=list()[step][0];A[id]=id==='days'?+v:v;forward()}
+function answer(){A[list()[step][0]]=val;forward()}
+function skip(){A[list()[step][0]]=0;forward()}
+function back(){if(step){step--;ask()}else go('Home')}
+function forward(){if(++step<list().length)return ask();
+ if(!S.p||S.p.weight!==A.weight){S.weights=S.weights.filter(x=>x.d!==day());S.weights.push({d:day(),w:A.weight})}
+ S.p=A;save();go('Home')}
 
-function go(t){tab=t;$('#nav').hidden=false;
+function go(t){document.body.classList.remove('asking');tab=t;$('#nav').hidden=false;
  $('#nav').innerHTML=['Home','Workout','Food','Progress'].map(n=>`<button class="${n===t?'on':''}" onclick="go('${n}')">${n}</button>`).join('');
  VIEWS[t]();scrollTo(0,0)}
 const VIEWS={
 Home(){const [name]=plan()[next()],today=S.logs.filter(l=>l.d===day()).length,bf=bodyFat(S.p);
  $('#app').innerHTML=`<h1>${new Date().toLocaleDateString('en-AU',{weekday:'long'})}</h1>
  <div class="card hero"><h2>${name}</h2><p>${today?today+' sets logged today':S.home?'Home workout':'Gym workout'}</p><button onclick="go('Workout')">${today?'Keep going':'Start workout'}</button></div>
- <div class="card"><svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Daily calorie limit"><circle cx="60" cy="60" r="52" fill="none" stroke="#2457ff" stroke-width="10"/><text x="60" y="62" text-anchor="middle" font-size="24" font-weight="800">${calories(S.p)}</text><text x="60" y="78" text-anchor="middle" font-size="9">calories a day</text></svg></div>
+ <div class="card"><svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Daily calorie limit"><circle cx="60" cy="60" r="52" fill="none" stroke="#0a0c12" stroke-width="10"/><text x="60" y="62" text-anchor="middle" font-size="24" font-weight="800">${calories(S.p)}</text><text x="60" y="78" text-anchor="middle" font-size="9">calories a day</text></svg></div>
  <div class="card"><h2>${bf?'About '+bf+'% body fat':'Body fat not worked out'}</h2><p>${bf?'A tape-measure estimate, so watch the trend more than the number.':'Check your neck, waist and hip measurements.'}</p></div>`},
 Workout(sel){const p=plan(),i=sel??next(),[sets,r]=reps();
  $('#app').innerHTML=`<h1>Workout</h1><div class="row card">${['Gym','Home'].map((n,h)=>`<button class="${S.home==!!h?'':'soft'}" onclick="S.home=!!${h};save();VIEWS.Workout(${i})">${n}</button>`).join('')}</div>
@@ -104,7 +183,7 @@ Food(){$('#app').innerHTML=`<h1>Food</h1><div class="card"><h2>Your limit: ${cal
 Progress(){const best={};S.logs.forEach(l=>{if(!best[l.e]||score(l)>score(best[l.e]))best[l.e]=l});
  const w=S.weights.slice(-20),lo=Math.min(...w.map(x=>x.w))-1,hi=Math.max(...w.map(x=>x.w))+1;
  const pts=w.map((x,i)=>`${w.length>1?10+i*280/(w.length-1):150},${90-(x.w-lo)/(hi-lo)*80}`);
- $('#app').innerHTML=`<h1>Progress</h1><div class="card"><h2>Weight: ${w.length?w[w.length-1].w:'–'} kg</h2><svg viewBox="0 0 300 100" width="100%" role="img" aria-label="Weight over time"><polyline points="${pts.join(' ')}" fill="none" stroke="#2457ff" stroke-width="3"/>${pts.map(q=>`<circle cx="${q.split(',')[0]}" cy="${q.split(',')[1]}" r="4" fill="#2457ff"/>`).join('')}</svg>
+ $('#app').innerHTML=`<h1>Progress</h1><div class="card"><h2>Weight: ${w.length?w[w.length-1].w:'–'} kg</h2><svg viewBox="0 0 300 100" width="100%" role="img" aria-label="Weight over time"><polyline points="${pts.join(' ')}" fill="none" stroke="#0a0c12" stroke-width="3"/>${pts.map(q=>`<circle cx="${q.split(',')[0]}" cy="${q.split(',')[1]}" r="4" fill="#0a0c12"/>`).join('')}</svg>
  <div class="row"><label>Today (kg)<input id="nw" type="number" inputmode="decimal"></label><button onclick="weigh()">Save weight</button></div></div>
  <div class="card"><h2>Personal bests</h2>${Object.values(best).map(l=>`<p>${l.e}: <b>${l.w?l.w+' kg × ':''}${l.r}</b></p>`).join('')||'<p>Log a set and it shows up here.</p>'}</div>
  <div class="card"><h2>Settings and backup</h2><button class="soft" onclick="setup()">Update my details</button><label>Backup text<textarea id="bk" rows="3"></textarea></label><div class="row"><button class="soft" onclick="$('#bk').value=JSON.stringify(S);$('#bk').select()">Show backup</button><button class="soft" onclick="restore()">Restore</button></div></div>`}};
@@ -117,7 +196,7 @@ function rest(){clearInterval(timer);const end=Date.now()+90000;timer=setInterva
 function weigh(){const w=+$('#nw').value;if(!(w>0))return toast('Enter your weight');S.weights=S.weights.filter(x=>x.d!==day());S.weights.push({d:day(),w});S.p.weight=w;save();go('Progress')}
 function restore(){try{const d=JSON.parse($('#bk').value);if(!d.p||!Array.isArray(d.logs))throw 0;S=d;save();go('Home')}catch(e){toast('Paste your backup text first')}}
 
-const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d');g.fillStyle='#2457ff';g.fillRect(0,0,180,180);g.fillStyle='#c6f432';[[30,60,22,60],[128,60,22,60],[52,80,76,20]].forEach(a=>g.fillRect(...a));$('#icon').href=c.toDataURL();
+const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d');g.fillStyle='#0a0c12';g.fillRect(0,0,180,180);g.fillStyle='#ffffff';[[30,60,22,60],[128,60,22,60],[52,80,76,20]].forEach(a=>g.fillRect(...a));$('#icon').href=c.toDataURL();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 S.p?go('Home'):setup();
 </script></body></html>
